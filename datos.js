@@ -261,3 +261,18 @@ const CIRCUITOS = [
   {n:'Carries y step-ups',e:'xgm',min:12,av:['rodilla'],l:["40 m de farmer's carry",'10 step-ups por lado','20 m de bear crawl'],t:'Rondas a ritmo parejo por 12 minutos'},
   {n:'Sin equipo',e:'xgmc',min:12,av:[],l:['10 push-ups','15 air squats','20 m de bear crawl','30 s de marcha rápida en su lugar'],t:'Rondas a ritmo parejo por 12 minutos'}
 ];
+
+// Video de TikTok que explica cada ejercicio: [cuenta, id, idioma si no es español]. Sin video aquí, la app abre la búsqueda de TikTok.
+const VIDEOS = {
+  hpc:['tori.vfit','7467262073773247775','en'], psn:['coach.ender','7282360129729695008'], sw2:['squatuniversity','7172939297124027694','en'], ksn:['lauren_kanski','7492097053129067822','en'], kcp:['markwildmantrainer','7482114534824627486','en'],
+  cajs:['a_carrasscosa','7551264443846397206'], long:['steve_haggerty','7534782952509590839','en'], mbr:['boxingscience','7205342854279908613','en'], mbs:['sacrificetraining','7234643227142376746','en'],
+  sent:['_medinatomyy','7341533611226696966'], fron:['lavikingaoficial','7304461362934140165'], kbf:['fptistrong','7213057793295650091','en'],
+  pm:['manuelasalamanca','7494042884895739142'], rdl:['vicmonasterios','7613142545782082834'], rdlm:['klei.coach','7325867305655635206'], trap:['human_kinetics','7273896759305325867','en'], rdl1:['baumovment','7611601503232494870'],
+  bulg:['coachandresbermudez','7547857494597504261'], desp:['yaeloviedofit','7374828028095991045'], coss:['squatuniversity','7173014180285386027','en'], femto:['burnbootcamp','7247234156197924138','en'],
+  banca:['allabres94','7138094089190329606'], incm:['coachandresbermudez','7504445007751875845'], fond:['tomas_moli','7242473664115903750'], mil:['allabres94','7125527087728823557'], pp:['coachmalek','7357015714634681646','en'], land:['cuerpofuncional_','7377664661346323744'],
+  dom:['hurricane_gh1','7358642667443604779','en'], chin:['soffit.hn','7147475908935404806'], remb:['obelius.fit','7345678367397645573'], rem1:['powerexplosive','7304963001986190624'], reneg:['brandonspfit','7244205272560946475','en'],
+  face:['albertotuya','7456162862998768928'], latm:['albertotuya','7438002205593963808'],
+  rueda:['pa.suarez','7362144103343181061'], arra:['kellynstone35','7200464175905213739','en'], holl:['coachjuanky','7452999796119342369'], tgu:['bustostraining','7457591163026050350','en'], lrot:['michaeljoos22','7482997926906694942','en'], pall:['martin_pleitel','7375173492939001094'],
+  t2b:['crossfitespana','7382889495617621280'], colg:['piarobles_fit','7338461204815432966'],
+  farm:['entrenar.hyrox','7503268998541217046'], suit:['squatuniversity','7492636150218165535','en'], rack:['blakesteller','7254316330776562986','en'], sled:['247represent','7318345880048848160','en']
+};
