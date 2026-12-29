@@ -1,6 +1,6 @@
 // Datos de la app: alimentos, recetas y ejercicios. Valores por 100 g, aproximados (tablas USDA / etiquetas típicas).
 // g: grupos para excluir · u: [gramos por pieza, singular, plural] · r: [mín, máx] g cuando es ingrediente principal
-// b: [factor a peso de compra, nota] · a: pasillo del súper
+// b: [factor a peso de compra, nota] · a: pasillo del súper · fr: fresco, no aguanta 15 días
 const FOODS = {
   pollo:   {n:'pechuga de pollo cocida', k:165,p:31,c:0,f:3.6, g:['pollo'], r:[60,330], b:[1.35,'cruda'], a:'Carnes y pescado', sn:'Pechuga de pollo'},
   res:     {n:'bistec de res magro cocido', k:190,p:29,c:0,f:8, g:['res'], r:[60,300], b:[1.35,'crudo'], a:'Carnes y pescado', sn:'Bistec de res magro'},
@@ -29,19 +29,19 @@ const FOODS = {
   tortilla:{n:'tortilla de maíz', k:218,p:5.7,c:45,f:2.9, g:[], r:[28,252], u:[28,'pieza','piezas'], a:'Tortillas y pan', sn:'Tortilla de maíz'},
   tostada: {n:'tostada horneada', k:390,p:9,c:78,f:5, g:[], r:[10,110], u:[10,'pieza','piezas'], a:'Tortillas y pan', sn:'Tostadas horneadas'},
   pan:     {n:'pan integral', k:250,p:12,c:43,f:3.5, g:['gluten'], r:[30,210], u:[30,'rebanada','rebanadas'], a:'Tortillas y pan', sn:'Pan integral'},
-  platano: {n:'plátano', k:89,p:1.1,c:23,f:.3, g:[], r:[55,330], u:[110,'pieza','piezas',.5], a:'Frutas y verduras', sn:'Plátano'},
+  platano: {fr:1,n:'plátano', k:89,p:1.1,c:23,f:.3, g:[], r:[55,330], u:[110,'pieza','piezas',.5], a:'Frutas y verduras', sn:'Plátano'},
   manzana: {n:'manzana', k:52,p:.3,c:14,f:.2, g:[], r:[85,510], u:[170,'pieza','piezas',.5], a:'Frutas y verduras', sn:'Manzana'},
-  fresa:   {n:'fresas o frutos rojos', k:35,p:.7,c:8,f:.3, g:[], r:[60,450], a:'Frutas y verduras', sn:'Fresas o frutos rojos'},
-  papaya:  {n:'papaya picada', k:43,p:.5,c:11,f:.3, g:[], r:[80,500], a:'Frutas y verduras', sn:'Papaya'},
-  aguacate:{n:'aguacate', k:160,p:2,c:8.5,f:14.7, g:[], a:'Frutas y verduras', sn:'Aguacate'},
+  fresa:   {fr:1,n:'fresas o frutos rojos', k:35,p:.7,c:8,f:.3, g:[], r:[60,450], a:'Frutas y verduras', sn:'Fresas o frutos rojos'},
+  papaya:  {fr:1,n:'papaya picada', k:43,p:.5,c:11,f:.3, g:[], r:[80,500], a:'Frutas y verduras', sn:'Papaya'},
+  aguacate:{fr:1,n:'aguacate', k:160,p:2,c:8.5,f:14.7, g:[], a:'Frutas y verduras', sn:'Aguacate'},
   aceite:  {n:'aceite de oliva', k:884,p:0,c:0,f:100, g:[], st:1, a:'Despensa', sn:'Aceite de oliva'},
   cacahuate:{n:'crema de cacahuate', k:590,p:24,c:21,f:50, g:['nuez'], st:1, a:'Despensa', sn:'Crema de cacahuate'},
   almendra:{n:'almendras', k:579,p:21,c:22,f:50, g:['nuez'], st:1, a:'Despensa', sn:'Almendras'},
-  verdura: {n:'verduras al vapor o salteadas', k:30,p:2,c:6,f:.3, g:[], v:1, a:'Frutas y verduras', sn:'Verdura variada'},
-  nopal:   {n:'nopales', k:16,p:1.3,c:3.3,f:.1, g:[], v:1, a:'Frutas y verduras', sn:'Nopales'},
-  ensalada:{n:'ensalada de lechuga, pepino y jitomate', k:18,p:1,c:3.6,f:.2, g:[], v:1, a:'Frutas y verduras', sn:'Lechuga, pepino y jitomate'},
-  jitomate:{n:'jitomate, cebolla y chile', k:22,p:1,c:4.8,f:.2, g:[], v:1, a:'Frutas y verduras', sn:'Jitomate, cebolla y chile'},
-  salsa:   {n:'salsa casera', k:25,p:1,c:5,f:.2, g:[], v:1, a:'Frutas y verduras', sn:'Jitomate o tomate para salsa'}
+  verdura: {fr:1,n:'verduras al vapor o salteadas', k:30,p:2,c:6,f:.3, g:[], v:1, a:'Frutas y verduras', sn:'Verdura variada'},
+  nopal:   {fr:1,n:'nopales', k:16,p:1.3,c:3.3,f:.1, g:[], v:1, a:'Frutas y verduras', sn:'Nopales'},
+  ensalada:{fr:1,n:'ensalada de lechuga, pepino y jitomate', k:18,p:1,c:3.6,f:.2, g:[], v:1, a:'Frutas y verduras', sn:'Lechuga, pepino y jitomate'},
+  jitomate:{fr:1,n:'jitomate, cebolla y chile', k:22,p:1,c:4.8,f:.2, g:[], v:1, a:'Frutas y verduras', sn:'Jitomate, cebolla y chile'},
+  salsa:   {fr:1,n:'salsa casera', k:25,p:1,c:5,f:.2, g:[], v:1, a:'Frutas y verduras', sn:'Jitomate o tomate para salsa'}
 };
 const GRUPOS = [['res','Carne de res'],['pollo','Pollo'],['pescado','Pescado y atún'],['marisco','Mariscos'],['huevo','Huevo'],['lacteo','Lácteos'],['gluten','Gluten'],['nuez','Nueces y cacahuate'],['soya','Soya'],['legumbre','Legumbres']];
 
@@ -277,3 +277,16 @@ const VIDEOS = {
   t2b:['crossfitespana','7382889495617621280'], colg:['piarobles_fit','7338461204815432966'],
   farm:['entrenar.hyrox','7503268998541217046'], suit:['squatuniversity','7492636150218165535','en'], rack:['blakesteller','7254316330776562986','en'], sled:['247represent','7318345880048848160','en']
 };
+
+// Equivalentes: porciones que aportan casi lo mismo. m: nutriente que manda y v: cuánto trae una porción (g).
+// l: [alimento de FOODS o datos por 100 g, medida casera, gramos si la pieza manda]
+const AJ = (n,k,p,c,f,g) => ({n,k,p,c,f,g:g||[]});
+const EQUIV = [
+  {n:'Cereales y tubérculos', s:'70 kcal, 15 g de carbohidratos', m:'c', v:15, l:[['tortilla','1 pieza',28],['arroz','1/3 taza'],['papa','1/2 taza'],['camote','1/3 taza'],['pasta','1/3 taza'],['avena','1/4 taza en seco'],['pan','1 rebanada',30],['tostada','2 piezas',20],
+    [AJ('bolillo sin migajón',270,9,52,2,['gluten']),'1/2 pieza',30],[AJ('elote cocido',96,3.4,21,1.5),'1/2 taza'],[AJ('quinoa cocida',120,4.4,21.3,1.9),'1/3 taza'],[AJ('palomitas naturales',387,13,78,4.5),'2 1/2 tazas']]},
+  {n:'Proteína magra', s:'30 a 50 kcal, 7 g de proteína', m:'p', v:7, l:[['pollo'],[AJ('pavo cocido',147,30,0,2)],['res'],['molida'],[AJ('lomo de cerdo cocido',143,26,0,3.5)],['atun'],['tilapia'],['camaron'],['claras','2 piezas'],[AJ('jamón de pechuga de pavo',104,17,4,1.7),'2 rebanadas'],['yogur','1/4 taza'],['cottage','1/4 taza'],['whey','1/3 de medida'],['pveg','1/3 de medida'],['soya','3 cucharadas']]},
+  {n:'Proteína con grasa', s:'60 a 90 kcal, 7 g de proteína, 5 g de grasa', m:'p', v:7, l:[['huevo','1 pieza',50],['panela','1 rebanada'],['salmon'],['tofu'],[AJ('sardina en lata',208,24.6,0,11.5,['pescado'])],[AJ('queso Oaxaca',300,23,3,22,['lacteo'])],[AJ('muslo de pollo sin piel',190,25,0,9.5,['pollo'])]]},
+  {n:'Leguminosas', s:'120 kcal, 20 g de carbohidratos, 8 g de proteína', m:'c', v:20, l:[['frijol','1/2 taza'],['lenteja','1/2 taza'],[AJ('garbanzos cocidos',164,8.9,27.4,2.6,['legumbre']),'1/2 taza'],[AJ('habas cocidas',110,7.6,19.7,.4,['legumbre']),'1/2 taza']]},
+  {n:'Fruta', s:'60 kcal, 15 g de carbohidratos', m:'c', v:15, l:[['platano','1/2 pieza grande'],['manzana','1 chica'],['fresa','1 taza y 1/4'],['papaya','1 taza'],[AJ('naranja',47,.9,11.8,.1),'1 pieza'],[AJ('mandarina',53,.8,13.3,.3),'2 chicas'],[AJ('melón',34,.8,8.2,.2),'1 taza'],[AJ('sandía',30,.6,7.6,.2),'1 taza y 1/4'],[AJ('piña',50,.5,13.1,.1),'3/4 taza'],[AJ('mango',60,.8,15,.4),'1/2 pieza'],[AJ('pera',57,.4,15.2,.1),'1/2 pieza'],[AJ('uvas',69,.7,18,.2),'17 piezas'],[AJ('guayaba',68,2.6,14.3,1),'3 chicas']]},
+  {n:'Grasas', s:'45 a 60 kcal, 5 g de grasa', m:'f', v:5, l:[['aceite','1 cucharadita'],['aguacate','1/3 de pieza chica'],['almendra','8 piezas'],['cacahuate','2 cucharaditas'],[AJ('nueces',654,15,14,65,['nuez']),'4 mitades'],[AJ('cacahuates',567,26,16,49,['nuez']),'10 piezas'],[AJ('mantequilla',717,.9,.1,81,['lacteo']),'1 cucharadita'],[AJ('queso crema',342,6,4,34,['lacteo']),'1 cucharada']]}
+];

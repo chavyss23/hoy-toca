@@ -138,3 +138,9 @@ dialog::backdrop{background:#0a0a0c80}dialog form,dialog .in{padding:22px 18px c
 #z-est:empty{display:none}#z-est{margin-top:10px}.lista small.err{color:var(--bad)}
 .zl{margin-top:6px}.zl .campo{flex:none;width:112px}.zr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.zr b.num{font-size:44px;font-weight:400;letter-spacing:-.04em;line-height:1;margin-right:8px}.zr .b{flex:none;min-width:168px}
 .zr+p{margin-top:10px}.zx{margin-top:10px}.zx input{text-align:center;width:64px}.zx span:first-child{padding:0 6px 0 0}#reloj.circ [data-a=mas30]{display:none}
+
+/* agua: el fondo se llena conforme registras */
+.agua{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.agua .nivel{position:absolute;inset:0 auto 0 0;background:var(--azul);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.agua .x{position:relative;flex:1 1 104px;border:0;background:none;padding:0;text-align:start;min-height:48px}.agua .v{display:block;font-size:28px;letter-spacing:-.03em;line-height:1.15;margin-top:2px;white-space:nowrap}.agua .v small{font-size:15px;letter-spacing:0;color:#4d515c}
+.agua .bs{position:relative;display:flex;align-items:center;gap:4px}.agua .tt{justify-content:flex-start;gap:4px}.agua .tt svg{margin:0}.agua .bs .b{min-height:48px;padding-inline:10px;font-size:15px;background:var(--card);white-space:nowrap}.agua .ic[disabled]{opacity:.35}
+@media (prefers-reduced-motion:reduce){.agua .nivel{transition:none}}

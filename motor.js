@@ -66,8 +66,53 @@ const recipesFor = (type,no) => RECIPES.filter(r => r.s===type && okRecipe(r,no|
 
 const fitting = (list,kt,pt) => { const l=list.filter(r=>{const m=solve(r,kt,pt);return Math.abs(m.k/kt-1)<.1&&m.p>pt*.88;}); return l.length?l:list; };
 
+// ---- Quincenas: cinco menús que se repiten durante 15 días, para comprar una vez y cocinar menos platillos.
+// p.quin = {s: firma de lo que comes, n: cuántas van, b:[{d: día en que empieza, m:[menús: id de receta por comida]}]}
+const DIAQ = 15, NMENU = 5;
+const firmaQ = p => p.meals+'|'+[...(p.no||[])].sort().join();
+const azar = s => () => { s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+const recById = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
+// Elige platillos que comparten ingredientes, sin repetir proteína en el mismo día ni los de la quincena anterior.
+function armaMenus(p, n, antes) {
+  const t=targets(p), S=SLOTS[p.meals], rnd=azar(n*7919+11), prev=new Set((antes||[]).flat()), ops=S.map(([,,type,frac])=>fitting(recipesFor(type,p.no),t.k*frac,t.p*frac));
+  const tipos=[...new Set(S.map(x=>x[2]))], ops0=Object.fromEntries(S.map(([,,t],i)=>[t,ops[i]])), cuantos=t=>Math.min(ops0[t].length,t==='x'?3:NMENU);
+  const arma=e=>Array.from({length:NMENU},(_,j)=>S.map(([,,t],i)=>{ const n=cuantos(t), salto=S.findIndex(x=>x[2]===t)<i?1:0; return n?e[t][(j+salto)%n].id:null; }));
+  const costo=m=>{
+    const rs=m.map(x=>x.map(id=>recById[id]).filter(Boolean)), todo=[...new Set(rs.flat())], comp=new Set(todo.flatMap(r=>[r.p,r.c,...Object.keys(r.x)])), cta={}; let v=0;
+    for (const id of comp) v+=FOODS[id].r&&FOODS[id].p>9.9?2.6:FOODS[id].fr?.8:.5;
+    if (comp.has('whey')&&comp.has('pveg')) v+=5;
+    v+=todo.filter(r=>prev.has(r.id)).length*1.8;
+    rs.forEach((x,j)=>{ const f=x.filter(r=>r.s==='c'||r.s==='n'), sig=rs[(j+1)%NMENU].find(r=>r.s==='c'); f.forEach(r=>{cta[r.p]=(cta[r.p]||0)+1;}); if (f.length===2) v+=(f[0].p===f[1].p?6:0)+(f[0].c===f[1].c?1:0); if (f[0]&&sig&&f[0].s==='c'&&f[0].p===sig.p) v+=1; });
+    for (const k in cta) if (cta[k]>3) v+=(cta[k]-3)*3;
+    const atun=sum(rs.flat().filter(r=>r.p==='atun'),r=>r.s==='x'?1:2); if (atun>2) v+=(atun-2)*8; // por el mercurio: cada 5 días, un plato fuerte de atún o dos colaciones
+    return v;
+  };
+  // varios arranques al azar y, desde cada uno, cambios de un platillo mientras mejore
+  let mejor=null, nota=Infinity;
+  for (let z=0;z<4;z++) {
+    let e=Object.fromEntries(tipos.map(t=>[t,ops0[t].map(r=>[rnd(),r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])])), m=arma(e), v=costo(m);
+    for (let q=0;q<350;q++) { const t=tipos[Math.floor(rnd()*tipos.length)], l=[...e[t]], n=cuantos(t); if (l.length<2) continue; const a=Math.floor(rnd()*n), b=Math.floor(rnd()*l.length); [l[a],l[b]]=[l[b],l[a]]; const e2={...e,[t]:l}, m2=arma(e2), v2=costo(m2); if (v2<=v) { e=e2; m=m2; v=v2; } }
+    if (v<nota) { nota=v; mejor=m; }
+  }
+  return mejor;
+}
+// Deja listas la quincena de hoy y la que sigue. Quedan guardadas: un ajuste de calorías cambia porciones, no lo que ya compraste.
+function fijaQuin(p, hoy) {
+  const s=firmaQ(p); let q=p.quin, b, n;
+  if (q&&q.s===s&&q.b.length&&q.b[0].d<=hoy) { b=[...q.b]; n=q.n; } else { const a=q&&q.b.filter(x=>x.d<=hoy).pop(); n=(q&&q.n||0)+1; b=[{d:a&&diffDays(a.d,hoy)<DIAQ?a.d:hoy,m:armaMenus(p,n)}]; }
+  while (b[b.length-1].d<=hoy) { n++; b.push({d:addDays(b[b.length-1].d,DIAQ),m:armaMenus(p,n,b[b.length-1].m)}); }
+  b=b.slice(-4); return q&&q.s===s&&q.n===n&&q.b.length===b.length?q:{s,n,b};
+}
+// Cambia el día en que empieza la siguiente quincena
+function mueveQuin(p, hoy, d) { const q=p.quin, i=q.b.findIndex(x=>x.d>hoy); if (d<=q.b[i-1].d) return q; return fijaQuin({...p,quin:{...q,b:[...q.b.slice(0,i),{...q.b[i],d}]}},hoy); }
+// Quincena y número de menú de una fecha; null antes de la primera
+function menuQ(p, date) {
+  const q=p.quin; if (!q||q.s!==firmaQ(p)) return null; const j=q.b.filter(x=>x.d<=date).length-1; if (j<0) return null;
+  const b=q.b[j], sig=q.b[j+1], i=diffDays(b.d,date); return {j,b,k:i%NMENU,fin:sig?addDays(sig.d,-1):addDays(b.d,DIAQ-1)};
+}
+
 function dayMenu(p, date, picks) {
-  const t = targets(p,date), n = dayNum(date);
+  const t = targets(p,date), n = dayNum(date), q = menuQ(p,date), ids = q&&q.b.m[q.k];
   let dk = 0, dp = 0;
   return SLOTS[p.meals].map(([key,label,type,frac,hour],i) => {
     const list = recipesFor(type,p.no);
@@ -75,8 +120,7 @@ function dayMenu(p, date, picks) {
     const pick = picks && picks[key] && picks[key].r;
     const last = i===SLOTS[p.meals].length-1;             // la última comida absorbe los redondeos del día
     const kt = t.k*frac+(last?dk:dk*.5), pt = t.p*frac+(last?dp:dp*.5);
-    const fit = fitting(list,kt,pt);
-    const r = list.find(x=>x.id===pick) || fit[(n+i*2)%fit.length];
+    const r = list.find(x=>x.id===pick) || ids&&list.find(x=>x.id===ids[i]) || (l=>l[(n+i*2)%l.length])(fitting(list,kt,pt));
     const m = solve(r, kt, pt);
     dk += t.k*frac-m.k; dp += t.p*frac-m.p;
     return {key,label,type,hour,...m};
@@ -88,16 +132,28 @@ function qty(id,g) {
   if (id==='aceite') return g+' g ('+(g<=3?'½ cucharadita':g<=6?'1 cucharadita':g<=11?'2 cucharaditas':'1 cucharada')+')';
   return g+' g';
 }
-function groceries(p, from, days, picksOf) {
-  const acc = {};
-  for (let i=0;i<days;i++) { const d=addDays(from,i);
-    for (const m of dayMenu(p,d,picksOf(d))) for (const [id,g] of m.items) acc[id]=(acc[id]||0)+g; }
+const PASILLOS=['Carnes y pescado','Huevo y lácteos','Tortillas y pan','Frutas y verduras','Despensa'];
+function compra(acc) {
   const by = {};
   for (const id in acc) { const f=FOODS[id], g=acc[id]*(f.b?f.b[0]:1);
-    let q = f.u ? Math.ceil(g/f.u[0])+' '+(Math.ceil(g/f.u[0])>1?f.u[2]:f.u[1]) : g>=1000 ? (g/1000).toFixed(1)+' kg' : Math.ceil(g/10)*10+' g';
+    let q = f.u ? Math.ceil(g/f.u[0])+' '+(Math.ceil(g/f.u[0])>1?f.u[2]:f.u[1]) : g>=1000 ? (Math.ceil(g/100)/10).toLocaleString('es-MX')+' kg' : Math.ceil(g/10)*10+' g';
     if (f.b) q+=' '+f.b[1];
     (by[f.a]=by[f.a]||[]).push({id,n:f.sn,q}); }
-  return Object.entries(by).map(([a,l])=>[a,l.sort((x,y)=>x.n.localeCompare(y.n,'es'))]);
+  return PASILLOS.filter(a=>by[a]).map(a=>[a,by[a].sort((x,y)=>x.n.localeCompare(y.n,'es'))]);
+}
+// Día de la segunda compra de una quincena, a la mitad; null si es corta y lo fresco aguanta
+const corteQ = (d, fin) => { const n=diffDays(d,fin)+1; return n>10?addDays(d,Math.ceil(n/2)):null; };
+// Lista del súper. a: compra grande; b: lo fresco que se usa desde el día de corte, que va en la segunda compra
+function groceries(p, from, days, picksOf, corte) {
+  const a={}, b={};
+  for (let i=0;i<days;i++) { const d=addDays(from,i);
+    for (const m of dayMenu(p,d,picksOf(d))) for (const [id,g] of m.items) { const t=corte&&d>=corte&&FOODS[id].fr?b:a; t[id]=(t[id]||0)+g; } }
+  return {a:compra(a), b:compra(b).flatMap(x=>x[1]), dos:corte||null};
+}
+
+// ---- Equivalentes, sin lo que la persona no come
+function equivalentes(no) {
+  return EQUIV.map(g=>({n:g.n,s:g.s,l:g.l.map(([x,med,pz])=>{ const f=typeof x==='string'?FOODS[x]:x, st=g.m==='f'?1:5; return {id:typeof x==='string'?x:null,n:f.n,f,med:med||'',g:pz||(q=>q<20?Math.max(1,Math.round(q/st)*st):Math.round(q/5)*5)(g.v/f[g.m]*100)}; }).filter(x=>!x.f.g.some(q=>(no||[]).includes(q)))})).filter(g=>g.l.length);
 }
 
 // ---- Entrenamiento por etapas
