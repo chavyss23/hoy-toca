@@ -115,8 +115,12 @@ function avisos(d) {
   const z=periodo(0), z1=periodo(1), av=(id,k,t,p)=>`<section><div class="av"><h3>${t}</h3><p>${p}</p><div class="fila no"><button class="b" id="${id}" data-a="irsuper" data-k="${k}">Ver lista del súper</button></div></div></section>`, got=k=>Object.keys(gotDe(k)), dos=got(z.b.d).some(x=>x.endsWith(':2'));
   if (z.corte&&d>=addDays(z.corte,-1)&&d<=addDays(z.corte,1)&&!dos) o+=av('av-dos',0,'Toca la segunda compra','Lo fresco para el resto de tu quincena, desde el '+corta(z.corte)+'.');
   if (z.n<=2&&!got(z1.b.d).length) o+=av('av-sup',1,'Toca hacer el súper','Tu siguiente quincena empieza el '+corta(z1.b.d)+'.');
+  if (tocaResp(d)) o+=`<section><div class="av"><h3>Guarda un respaldo</h3><p>${ultResp()?'El último es del '+corta(ultResp())+'.':'Tus registros viven solo en este teléfono.'} Es un archivo con todo, por si lo pierdes o lo cambias.</p><div class="fila no"><button class="b" id="av-resp" data-a="respalda">Guardar respaldo</button><button class="b t" id="av-luego" data-a="respluego">Más tarde</button></div></div></section>`;
   return o;
 }
+
+// arriba de cualquier pantalla mientras el teléfono no deje guardar
+const vFalla = () => `<div class="w"><section class="falla" id="falla" role="alert"><h3>Tus cambios no se están guardando</h3><p>Casi siempre es porque el teléfono se quedó sin espacio. Guarda un respaldo antes de cerrar la app, libera espacio y reintenta.</p><div class="fila no"><button class="b" id="fa-resp" data-a="respalda">Guardar respaldo</button><button class="b g" id="fa-re" data-a="reintenta">Reintentar</button></div></section></div>`;
 
 // ---------- Entreno
 const segm = () => `<div class="seg2" role="group" aria-label="Pesas o cardio">${[['pesas','Pesas'],['cardio','Cardio']].map(([v,n])=>`<button id="sub-${v}" data-a="sub" data-v="${v}" aria-pressed="${ui.sub===v}">${n}</button>`).join('')}</div>`;
@@ -454,8 +458,9 @@ const V = {
     <div class="av" style="margin-top:14px"><h3>${esc(r.tit)}</h3><p>${esc(r.txt)}</p>${fu!=null&&fu<-6?'<p>Tu fuerza va bajando. Si dormiste y comiste bien, considera el ritmo Suave.</p>':''}${r.adj?`<p>Tus calorías pasarían de ${nf(r.t.k)} a ${nf(targets({...P,adj:(P.adj||0)+r.adj},hoy()).k)}.</p>`:''}</div>
     ${sem>=11&&!r.t.mant?`<p style="margin-top:14px">Llevas ${sem+1} semanas en déficit. Diez días comiendo en mantenimiento ayudan a recuperar energía y rendimiento.</p><button class="b g" style="margin-top:8px" data-a="pausa">Tomar 10 días en mantenimiento</button>`:''}
     <div class="pie fila"><button class="b" data-a="aplica" data-adj="${r.adj}" data-pasos="${r.pasos||0}">${r.adj||r.pasos?'Aplicar ajuste':'Entendido'}</button>${r.adj||r.pasos?'<button class="b g" data-a="aplica" data-adj="0" data-pasos="0">Dejar igual</button>':''}</div></div>`; },
-  ajustes() { const e=Store.estado(); return `<div class="in">${cab('Ajustes')}<p class="m">${Store.enNube()?{nube:'Tus datos se guardan en tu espacio privado de Claude y en este dispositivo.',espera:'Sin conexión por ahora. Tus datos están en este dispositivo y se suben solos después.',error:'No pude guardar en tu cuenta. Tus datos están solo en este dispositivo: copia un respaldo.',local:'Tus datos están en este dispositivo. Todavía no se suben a tu cuenta.'}[e]:'Tus datos se guardan solo en este dispositivo. Copia un respaldo de vez en cuando.'}</p>${P.pausa&&P.pausa>=hoy()?`<p style="margin-top:12px">En mantenimiento hasta el ${corta(P.pausa)}. <button class="b t" data-a="finpausa">Volver al déficit</button></p>`:''}<button class="op" data-a="editar">Editar plan<small>Meta, ritmo, etapa, días, equipo, cardio, molestias y alimentos</small></button><button class="op" data-a="dlg" data-n="respaldo">Respaldo<small>Copia tus datos o restáuralos en otro dispositivo</small></button><button class="op" data-a="dlg" data-n="borra">Borrar todo<small>Empieza de cero</small></button><p class="s m" style="margin-top:16px">Los cálculos son estimaciones para adultos sanos y se corrigen con tus datos cada semana. No sustituyen atención médica.</p></div>`; },
-  respaldo() { return `<form data-f="respaldo">${cab('Respaldo')}${P?`<button type="button" class="b full" data-a="copiaresp">Copiar respaldo</button><p class="s m" style="margin-top:8px">Pégalo en una nota o mándatelo. Incluye todos tus registros.</p>`:''}<div class="f"><label class="l" for="v-r">Restaurar desde un respaldo</label><textarea id="v-r" rows="5" placeholder="Pega aquí el texto del respaldo"></textarea></div><p class="err" id="dlg-e" role="alert"></p><div class="pie fila"><button class="b ${P?'g':''}">Restaurar</button></div></form>`; },
+  ajustes() { const e=Store.estado(); return `<div class="in">${cab('Ajustes')}<p class="m">${Store.enNube()?{nube:'Tus datos se guardan en tu espacio privado de Claude y en este dispositivo.',espera:'Sin conexión por ahora. Tus datos están en este dispositivo y se suben solos después.',error:'No pude guardar en tu cuenta. Tus datos están solo en este dispositivo: copia un respaldo.',local:'Tus datos están en este dispositivo. Todavía no se suben a tu cuenta.'}[e]:'Tus datos se guardan solo en este dispositivo. '+(ultResp()?'Último respaldo: '+corta(ultResp())+'.':'Todavía no guardas un respaldo.')}</p>${P.pausa&&P.pausa>=hoy()?`<p style="margin-top:12px">En mantenimiento hasta el ${corta(P.pausa)}. <button class="b t" data-a="finpausa">Volver al déficit</button></p>`:''}<button class="op" data-a="editar">Editar plan<small>Meta, ritmo, etapa, días, equipo, cardio, molestias y alimentos</small></button><button class="op" data-a="dlg" data-n="respaldo">Respaldo<small>Guarda tus datos en un archivo o restáuralos</small></button><button class="op" data-a="dlg" data-n="borra">Borrar todo<small>Empieza de cero</small></button><p class="s m" style="margin-top:16px">Los cálculos son estimaciones para adultos sanos y se corrigen con tus datos cada semana. No sustituyen atención médica.</p></div>`; },
+  respaldo() { return `<form data-f="respaldo">${cab('Respaldo')}${P?`<p class="m">Un archivo con tu plan y todos tus registros.</p><button type="button" class="b full" id="re-g" style="margin-top:14px" data-a="respalda">Guardar respaldo</button><p class="s m" style="margin-top:8px">En iPhone elige «Guardar en Archivos» y ponlo en iCloud Drive, para que no se pierda con el teléfono.</p><button type="button" class="b t" id="re-c" data-a="copiaresp">Copiar como texto</button><h3 style="margin-top:22px">Restaurar</h3><p class="s m" style="margin-top:4px">Se combina con lo que ya tengas aquí. Si un dato está en los dos, queda el más reciente.</p>`:'<p class="m">Elige el archivo que guardaste como respaldo.</p>'}
+    <label class="b ${P?'g':''} full zfoto" for="v-rf">Elegir archivo<input type="file" id="v-rf" accept=".json,.txt,application/json,text/plain"></label><div class="f"><label class="l" for="v-r">O pega el texto</label><textarea id="v-r" rows="3"></textarea></div><p class="err" id="dlg-e" role="alert"></p><div class="pie fila"><button class="b g">Restaurar texto</button></div></form>`; },
   borra() { return `<div class="in">${cab('Borrar todo')}<p>Se borran tu plan, pesos, medidas, entrenamientos y comidas de este dispositivo${Store.enNube()?' y de tu cuenta':''}. No se puede deshacer.</p><div class="pie fila"><button class="b r" data-a="borratodo">Borrar todo</button><button class="b g" data-a="cierra">Cancelar</button></div></div>`; },
   texto() { return `<div class="in">${cab('Copia este texto')}<p class="m">El navegador no dejó copiar solo. Mantén presionado y elige copiar.</p><textarea rows="10" readonly id="v-t"></textarea></div>`; }
 };
@@ -471,11 +476,35 @@ async function copia(t,ok) { try { await navigator.clipboard.writeText(t); cierr
 let au=null;
 function suena() { try { navigator.vibrate&&navigator.vibrate([200,100,200]); } catch(e) {} try { if (!au) return; [0,.22].forEach(t=>{const o=au.createOscillator(),g=au.createGain();o.frequency.value=880;g.gain.setValueAtTime(.18,au.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,au.currentTime+t+.18);o.connect(g).connect(au.destination);o.start(au.currentTime+t);o.stop(au.currentTime+t+.2);}); } catch(e) {} }
 const audio = () => { try { au=au||new (window.AudioContext||window.webkitAudioContext)(); au.resume(); } catch(e) {} };
-const despierta = () => { try { navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{}); } catch(e) {} };
+// ---------- Pantalla encendida mientras entrenas. El teléfono la suelta al salir de la app, así que se vuelve a pedir al regresar o con el siguiente toque
+let luz=null, pidLuz=false;
+const entrenando = () => { if (!P) return false; const t=ui.timer, s=sesHoy(hoy()); return !!(t&&!t.pausa||s&&!s.done&&!s.pd&&Date.now()-s.ini<144e5); };
+async function luces() {
+  if (!navigator.wakeLock) return; const q=entrenando()&&document.visibilityState==='visible';
+  if (!q) { if (luz) { const l=luz; luz=null; l.release().catch(()=>{}); } return; }
+  if (luz||pidLuz) return; pidLuz=true;
+  try { const l=await navigator.wakeLock.request('screen'); luz=l; l.addEventListener('release',()=>{ if (luz===l) luz=null; }); } catch(e) {}
+  pidLuz=false; if (luz&&!entrenando()) luces();
+}
+const regresa = () => { if (au&&au.state!=='running') try { au.resume().catch(()=>{}); } catch(e) {} luces(); };
+// Comparte un archivo (en el teléfono) o lo descarga. fs: el mismo contenido en los formatos que se pueden intentar, el preferido primero
+function comparte(fs, bajado, ok=()=>{}) {
+  const baja=()=>{ const u=URL.createObjectURL(fs[0]), a=document.createElement('a'); a.href=u; a.download=fs[0].name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),6e4); ok(); aviso(bajado); };
+  const f=matchMedia('(pointer:coarse)').matches&&navigator.canShare&&fs.find(f=>navigator.canShare({files:[f]}));
+  if (f) navigator.share({files:[f]}).then(ok).catch(e=>{ if (e.name!=='AbortError') baja(); }); else baja();
+}
+function restaura(txt) {
+  let n; try { n=Store.importa(txt.trim()); } catch(e) { return 'Eso no es un respaldo de esta app. Elige el archivo que empieza con «hoy-toca-respaldo» o pega el texto completo.'; }
+  P=Store.get('perfil','p')||null; if (!P) return 'Ese respaldo no trae un plan.';
+  nota=''; ui.draft=null; ui.v='hoy'; ui.d=null; try { history.replaceState(null,'','#hoy'); } catch(e) {} aviso('Respaldo restaurado: '+n+(n===1?' día':' días')+' con registros.'); return '';
+}
+const ultResp = () => Store.get('perfil','resp')||null;
+// recuerda guardar un respaldo: a la semana de uso y luego cada dos semanas
+const tocaResp = d => { const u=ultResp(), z=Store.get('perfil','respd'); return !Store.enNube()&&Object.keys(dias()).filter(x=>x<=d).length>=7&&!(u&&diffDays(u,d)<14)&&!(z&&z>d); };
 function descansa(s) { audio(); ui.timer={fin:Date.now()+s*1000,tot:s,n:'Descanso',de:'pesas'}; tic(); }
 const enCrono = () => ui.timer&&ui.timer.de==='cardio'&&ui.v==='entreno'&&ui.sub==='cardio'&&!ui.draft;
 function sigue(t) { const q=t.cola&&t.cola[t.i+1]; if (!q) return false; t.i++; t.n=q[0]; t.tot=q[1]; t.fin+=q[1]*1000; return true; }
-function acaba(callado) { const t=ui.timer; ui.timer=null; $('#reloj').hidden=true; if (!t) return; if (t.de==='cardio') { if (ui.v==='entreno') render(); if (!ui.dlg) abre('cardio',t.t+'|'+(t.m||'')+'|'+Math.max(1,Math.round((Date.now()-t.ini-(t.par||0))/6e4))); } else if (t.de==='circ') { if (ui.v==='entreno') render(); aviso(t.f==='amrap'?'Se acabó el tiempo. Anota tus rondas y termina el bloque.':'Se acabó el tiempo. Termina el bloque.'); } else if (!callado) aviso('Descanso listo. A la siguiente serie.'); }
+function acaba(callado) { const t=ui.timer; ui.timer=null; luces(); $('#reloj').hidden=true; if (!t) return; if (t.de==='cardio') { if (ui.v==='entreno') render(); if (!ui.dlg) abre('cardio',t.t+'|'+(t.m||'')+'|'+Math.max(1,Math.round((Date.now()-t.ini-(t.par||0))/6e4))); } else if (t.de==='circ') { if (ui.v==='entreno') render(); aviso(t.f==='amrap'?'Se acabó el tiempo. Anota tus rondas y termina el bloque.':'Se acabó el tiempo. Termina el bloque.'); } else if (!callado) aviso('Descanso listo. A la siguiente serie.'); }
 function tic() {
   const r=$('#reloj'), t=ui.timer; if (!t) { r.hidden=true; return; }
   let q=Math.ceil(((t.pausa||0)?t.pausa:t.fin-Date.now())/1000), cambio=false;
@@ -499,7 +528,7 @@ function nocomi(k) { mut(D(),'meals',x=>{const r=x&&x[k]&&x[k].r;x={...(x||{})};
 function empieza() {
   const d=D(); if (sesHoy(d)) return; const sid=sidHoy(d), q=session(P,sid,d), u=unidad(), ex={};
   q.l.forEach(x=>{const g=suggest(dias(),x,d,u,q.desc); ex[x.i]={x:x.e.id,rol:x.rol,lo:x.lo,hi:x.hi,rest:x.rest,rir:x.rir,s:Array.from({length:x.sets},()=>({w:conPeso(x.e)?g.w??(x.e.w==='pc'?0:null):null,r:null,ok:0}))};});
-  Store.setDia(d,'ses',{id:sid,u,ini:Date.now(),par:0,pd:0,cal:null,desc:q.desc?1:0,ex}); ui.abre=null; ui.sid=null; despierta();
+  Store.setDia(d,'ses',{id:sid,u,ini:Date.now(),par:0,pd:0,cal:null,desc:q.desc?1:0,ex}); ui.abre=null; ui.sid=null;
 }
 const A = {
   ajustes(){ abre('ajustes'); }, cierra, dlg(x){ ui.todoq=false; abre(x.n,x.x); },
@@ -518,8 +547,10 @@ const A = {
   lista(){ ui.lista=!ui.lista; ui.lq=null; render(); scrollTo(0,0); }, super(x){ const d=periodo().b.d, s=Store.get('perfil','sup')||{}, q=Object.fromEntries(Object.entries(s.q||{}).filter(([k])=>P.quin.b.some(b=>b.d===k))), v={...(q[d]||{})}; v[x.id]?delete v[x.id]:v[x.id]=1; Store.set('perfil','sup',{q:{...q,[d]:v}}); render(); }, lq(x){ ui.lq=+x.k; render(); },
   agua(x){ mut(D(),'agua',v=>clamp((v||0)+(+x.n),0,10000)); if (+x.n>0&&navigator.vibrate) navigator.vibrate(12); if (+x.n>250) cierra(); render(); },
   pdf(){ const z=periodo(), g=listaDe(z), f=new File([menuPDF({rango:z.rango,dias:[...Array(z.n)].map((_,i)=>addDays(z.ini,i)).map(d=>({c:corta(d),s:DIASL[(fromIso(d).getDay()+6)%7].slice(0,3).toLowerCase(),n:fromIso(d).getDate(),k:menuQ(P,d).k+1,m:dayMenu(P,d,picksDe(d))})),lista:g,dos:g.dos?corta(g.dos):'',no:P.no})],'menu-de-la-quincena.pdf',{type:'application/pdf'});
-    const baja=()=>{ const u=URL.createObjectURL(f), a=document.createElement('a'); a.href=u; a.download=f.name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),6e4); aviso('PDF guardado en Descargas.'); };
-    if (matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})) navigator.share({files:[f]}).catch(e=>{ if (e.name!=='AbortError') baja(); }); else baja(); },
+    comparte([f],'PDF guardado en Descargas.'); },
+  respalda(){ const t=Store.exporta(), n='hoy-toca-respaldo-'+hoy(); comparte([new File([t],n+'.json',{type:'application/json'}),new File([t],n+'.txt',{type:'text/plain'})],'Respaldo guardado en Descargas.',()=>{ Store.set('perfil','resp',hoy()); clearTimeout(falT); cierra(); aviso('Respaldo listo.'); render(); }); },
+  respluego(){ Store.set('perfil','respd',addDays(hoy(),7)); render(); },
+  reintenta(){ const ok=Store.reintenta(); clearTimeout(falT); aviso(ok?'Listo, todo quedó guardado.':'Todavía no se puede guardar. Libera espacio en el teléfono.'); render(); },
   copialista(){ copia(seccL(listaDe(periodo())).map(([a,l])=>a+'\n'+l.map(x=>'- '+x.n+': '+x.q).join('\n')).join('\n\n'),'Lista copiada.'); },
   sid(x){ ui.sid=x.id; render(); }, empezar(){ ui.sub='pesas'; empieza(); ve('entreno'); },
   abre(x){ ui.abre=abierto(sesHoy())===x.k?-1:x.k; render(); },
@@ -537,8 +568,8 @@ const A = {
     if (navigator.canShare&&navigator.canShare(d)) navigator.share(d).then(()=>est('Cuando Claude responda, copia el texto y vuelve.')).catch(e=>{ if (e.name!=='AbortError') amano(); }); else amano(); },
   async zpega(){ let t=''; try { t=await navigator.clipboard.readText(); } catch(e) {} if (!ui.dlg||ui.dlg.n!=='rutina') return; const c=$('#z-txt'); if (!t.trim()) { $('#z-est').textContent='Mantén presionado el cuadro de abajo y elige Pegar.'; return c.focus(); } c.value=t; ui.rz.txt=t; const r=F.rutina(); if (r) $('#dlg-e').textContent=r; },
   zguarda(){ guardaRut(); cierra(); aviso('Rutina guardada. Está en «Hacer la rutina del entrenador».'); render(); }, zborra(x){ const a=rutinas(); Store.set('perfil','ruts',a.filter(q=>String(q.id)!==x.id)); cierra(); aviso('Rutina borrada.',()=>Store.set('perfil','ruts',a)); render(); },
-  zempieza(){ const d=D(); if (sesHoy(d)) return; const r=leeRutina(ui.rz.txt,P.sex), u=unidad(); if (!r.b.length) return; guardaRut(); Store.setDia(d,'ses',{id:'Z',n:r.n||SES.Z.n,u,ini:Date.now(),par:0,pd:0,cal:null,desc:0,...(r.cal.length?{calL:r.cal}:{}),ex:sesionZ(r,dias(),d,u)}); ui.abre=null; ui.rz=null; foto=null; despierta(); cierra(); ui.sub='pesas'; ve('entreno'); },
-  zreloj(x){ const s=sesHoy(), q=s.ex[x.k]; if (s.pd||s.cal==null) ses(s=>{ if (s.pd) reanuda(s); if (s.cal==null) s.cal=enEj(s); }); audio(); despierta(); const n=q.f==='emom'?Math.max(1,Math.round(q.min*60/q.cada)):q.v, c=[['Prepárate',10],...(q.f==='amrap'?[['AMRAP',q.min*60]]:q.f==='emom'?Array.from({length:n},(_,i)=>[(q.cada===60?'Minuto ':'Ronda ')+(i+1)+' de '+n,q.cada]):Array.from({length:n},(_,i)=>[['Trabajo '+(i+1)+' de '+n,20],['Descanso',10]]).flat().slice(0,-1))]; ui.abre=x.k; ui.timer={de:'circ',f:q.f,k:x.k,ini:Date.now(),cola:c,i:0,n:c[0][0],tot:c[0][1],fin:Date.now()+c[0][1]*1000}; $('#aviso').hidden=true; render(); tic(); },
+  zempieza(){ const d=D(); if (sesHoy(d)) return; const r=leeRutina(ui.rz.txt,P.sex), u=unidad(); if (!r.b.length) return; guardaRut(); Store.setDia(d,'ses',{id:'Z',n:r.n||SES.Z.n,u,ini:Date.now(),par:0,pd:0,cal:null,desc:0,...(r.cal.length?{calL:r.cal}:{}),ex:sesionZ(r,dias(),d,u)}); ui.abre=null; ui.rz=null; foto=null; cierra(); ui.sub='pesas'; ve('entreno'); },
+  zreloj(x){ const s=sesHoy(), q=s.ex[x.k]; if (s.pd||s.cal==null) ses(s=>{ if (s.pd) reanuda(s); if (s.cal==null) s.cal=enEj(s); }); audio(); const n=q.f==='emom'?Math.max(1,Math.round(q.min*60/q.cada)):q.v, c=[['Prepárate',10],...(q.f==='amrap'?[['AMRAP',q.min*60]]:q.f==='emom'?Array.from({length:n},(_,i)=>[(q.cada===60?'Minuto ':'Ronda ')+(i+1)+' de '+n,q.cada]):Array.from({length:n},(_,i)=>[['Trabajo '+(i+1)+' de '+n,20],['Descanso',10]]).flat().slice(0,-1))]; ui.abre=x.k; ui.timer={de:'circ',f:q.f,k:x.k,ini:Date.now(),cola:c,i:0,n:c[0][0],tot:c[0][1],fin:Date.now()+c[0][1]*1000}; $('#aviso').hidden=true; render(); tic(); },
   zronda(x){ ses(s=>{ if (s.pd) reanuda(s); const q=s.ex[x.k], pri=s.cal==null; if (pri) s.cal=enEj(s); const t=pri?0:Math.max(1,enEj(s)-sum(q.s.filter(z=>z.ok),z=>z.t||0)); if (libreZ(q)) q.s.push({ok:1,t}); else { const z=q.s.find(z=>!z.ok); if (z) { z.ok=1; z.t=t; } if (q.s.every(z=>z.ok)) cierraEj(s,x.k); } });
     const n=sesHoy(), q=n.ex[x.k], fin=listoEx(q), reloj=ui.timer&&ui.timer.de==='circ'; ui.abre=fin?null:x.k; $('#aviso').hidden=true; if (fin&&hechos(n)===Object.keys(n.ex).length) { ui.timer=null; aviso('Ya no quedan ejercicios. Termina la rutina cuando quieras.'); } else if (fin) descansa(q.rest); else if (q.d0&&!reloj) descansa(q.d0); render(); if (fin) alAbierto(); },
   zmenos(x){ ses(s=>{ const q=s.ex[x.k]; if (libreZ(q)) q.s.pop(); else { const l=q.s.filter(z=>z.ok), z=l[l.length-1]; if (z) { z.ok=0; delete z.t; } } q.fin=0; q.d=null; }); ui.abre=x.k; render(); },
@@ -551,7 +582,7 @@ const A = {
   saltar(){ const t=ui.timer; if (!t) return; if (t.de!=='cardio') { ui.timer=null; $('#reloj').hidden=true; if (t.de==='circ') render(); return; } t.pausa=0; t.fin=Date.now(); if (!sigue(t)) return acaba(); if (enCrono()) render(); tic(); },
   pausar(){ const t=ui.timer; if (!t) return; if (t.pausa) { const m=Date.now()-t.pd; t.par=(t.par||0)+m; t.fin=Date.now()+t.pausa; t.pausa=0; } else { t.pausa=Math.max(1,t.fin-Date.now()); t.pd=Date.now(); } render(); tic(); }, paracrono(){ acaba(); },
   sub(x){ ui.sub=x.v; render(); }, vercardio(){ ui.sub='cardio'; ui.modo=null; ve('entreno'); }, modo(x){ ui.modo={t:x.t,m:x.m||null}; render(); },
-  crono(x){ const q=cardioRx(P,x.t,D(),x.m); audio(); despierta(); const p=q.pasos; ui.timer={de:'cardio',t:x.t,m:x.m,ini:Date.now(),cola:p,i:0,n:p[0][0],tot:p[0][1],fin:Date.now()+p[0][1]*1000}; render(); tic(); scrollTo(0,0); },
+  crono(x){ const q=cardioRx(P,x.t,D(),x.m); audio(); const p=q.pasos; ui.timer={de:'cardio',t:x.t,m:x.m,ini:Date.now(),cola:p,i:0,n:p[0][0],tot:p[0][1],fin:Date.now()+p[0][1]*1000}; render(); tic(); scrollTo(0,0); },
   quitacar(x){ const d=D(), a=clone(carHoy(d)); Store.setDia(d,'car',a.filter(c=>String(c.id)!==x.id)); aviso('Cardio quitado.',()=>Store.setDia(d,'car',a)); render(); },
   metric(x){ ui.metric=x.id; render(); },
   borrapeso(x){ const a=clone(Store.dia(x.d)); for (const k of ['w','bf','mm']) Store.setDia(x.d,k,null); cierra(); aviso('Registro borrado.',()=>{for (const k of ['w','bf','mm']) Store.setDia(x.d,k,a[k]);}); render(); },
@@ -562,7 +593,7 @@ const A = {
   atras(){ ui.err=''; if (ui.paso) ui.paso--; else ui.draft=null; render(); scrollTo(0,0); },
   sigue(){ const x=limpiaD(); ui.err=ui.paso===0?validaT(x):ui.paso===2&&(x.days.length<2||x.days.length>6)?'Elige entre 2 y 6 días de pesas.':''; if (ui.err) return render(); if (ui.paso<4) { ui.paso++; render(); return scrollTo(0,0); }
     const cambio=P&&['sex','age','h','w','act','pace'].some(k=>P[k]!==x[k]); const q={...(P||{}),...x,start:P?P.start:hoy(),adj:P&&!cambio?P.adj||0:0,swaps:P&&P.place===x.place?P.swaps||{}:{}}; const nuevoPlan=!P; if (!P||etapa(P,hoy()).id!==x.et) q.ci=hoy(); else { q.et=P.et; q.ci=P.ci; } guardaP(q); ui.draft=null; ui.paso=0; nota=''; if (nuevoPlan&&!Store.dia(hoy()).w) Store.setDia(hoy(),'w',x.w); ve('hoy'); render(); scrollTo(0,0); if (!nuevoPlan) aviso('Plan actualizado.'); },
-  copiaresp(){ copia(Store.exporta(),'Respaldo copiado.'); }, copiares(){ copia(ROL+'\n\nDATOS\n'+contexto()+'\n\nMi pregunta: ','Resumen copiado. Pégalo en un chat con Claude.'); },
+  copiaresp(){ const t=Store.exporta(); Store.set('perfil','resp',hoy()); copia(t,'Respaldo copiado. Pégalo en una nota.'); }, copiares(){ copia(ROL+'\n\nDATOS\n'+contexto()+'\n\nMi pregunta: ','Resumen copiado. Pégalo en un chat con Claude.'); },
   borratodo(){ Store.borra(); P=null; ui={...ui,v:'hoy',d:null,draft:null,paso:0,chat:'',timer:null,metric:'w'}; cierra(); render(); scrollTo(0,0); },
   pregunta(x){ pregunta(x.q); }, alto(){ pidiendo&&pidiendo.abort(); }, limpiachat(){ Store.set('perfil','chat',[]); render(); }
 };
@@ -585,7 +616,7 @@ const F = {
   video(f){ const u=ttUrl($('#v-url').value.trim()); if (!u) return 'Pega un enlace de TikTok, por ejemplo https://vm.tiktok.com/ZM…'; guardaP({...P,vids:{...(P.vids||{}),[f.dataset.e]:u}}); aviso('Video guardado para '+(exById[f.dataset.e]?exById[f.dataset.e].n:nomZ(f.dataset.e))+'.'); },
   pasos(){ const n=num($('#v-steps').value.replace(/[,.\s](?=\d{3}\b)/g,'')); if (!(n>=0&&n<=100000)) return 'Escribe tus pasos, por ejemplo 8500.'; Store.setDia(D(),'steps',Math.round(n)); if (n>=T().pasos) marca('pasos'); aviso('Pasos guardados.'); },
   otra(f){ const k=num($('#v-k').value), p=num($('#v-p').value)||0, n=$('#v-n').value.trim()||'Comida libre'; if (!(k>=0&&k<=6000)) return 'Escribe las calorías, aunque sean aproximadas.'; const x={n,k,p,c:0,f:0}, m=f.dataset.k; if (m) { mut(D(),'meals',q=>({...(q||{}),[m]:{r:q&&q[m]&&q[m].r||null,e:1,o:n,k,p,c:0,f:0}})); marca('m-'+m); } else mut(D(),'extra',q=>[...(q||[]),x]); aviso('Anotado.'); },
-  respaldo(){ try { Store.importa($('#v-r').value.trim()); P=Store.get('perfil','p')||null; if (!P) return 'Ese respaldo no trae un plan.'; ui.draft=null; ui.v='hoy'; ui.d=null; try { history.replaceState(null,'','#hoy'); } catch(e) {} aviso('Respaldo restaurado.'); } catch(e) { return 'Ese texto no es un respaldo de esta app. Cópialo completo, desde la primera llave.'; } }
+  respaldo(){ return restaura($('#v-r').value); }
 };
 
 // ---------- Pintar
@@ -597,14 +628,14 @@ function render() {
   document.body.classList.toggle('solo',!P||plan); $('#b-aj').hidden=!P||!!plan||ui.v==='hoy';
   if (cargando) return;
   if (!plan&&ui.d&&ui.d<P.start) ui.d=null;
-  main.innerHTML=plan?vPlan():{hoy:vHoy,entreno:vEntreno,comida:vComida,progreso:vProgreso,coach:vCoach}[ui.v]();
+  main.innerHTML=(Store.fallo()?vFalla():'')+(plan?vPlan():{hoy:vHoy,entreno:vEntreno,comida:vComida,progreso:vProgreso,coach:vCoach}[ui.v]());
   $('#tabs').innerHTML=VISTAS.map(([v,n,i])=>`<a href="#${v}" id="t-${v}" aria-label="${n}" ${v===ui.v?'aria-current="page"':''}>${ic(i)}<span>${n}</span></a>`).join('');
-  dibuja(); soles();
+  dibuja(); soles(); luces();
   const tn=$('#main .tira:not(.auto)'), td=tn&&tn.querySelector('[aria-pressed=true]'); if (td) { tn.scrollLeft=corrido||0; const r=td.getBoundingClientRect(), t=tn.getBoundingClientRect(); if (r.left<t.left+8||r.right>t.right-8) tn.scrollLeft+=r.left-t.left-t.width/2+r.width/2; }
   if (id&&!dlg.open) { const e=document.getElementById(id); if (e&&e!==document.activeElement) { e.focus({preventScroll:true}); if (sel&&e.setSelectionRange) try { e.setSelectionRange(...sel); } catch(x) {} } }
 }
 const nombresV=VISTAS.map(x=>x[0]);
-document.addEventListener('click',e=>{ const t=e.target.closest('nav a'); if (t) { e.preventDefault(); return ve(t.hash.slice(1)); } const b=e.target.closest('[data-a]'); if (b&&!b.disabled) A[b.dataset.a](b.dataset); });
+document.addEventListener('click',e=>{ const t=e.target.closest('nav a'); if (t) { e.preventDefault(); return ve(t.hash.slice(1)); } const b=e.target.closest('[data-a]'); if (b&&!b.disabled) A[b.dataset.a](b.dataset); regresa(); });
 document.addEventListener('input',e=>{ const t=e.target;
   if (t.dataset.d&&ui.draft) ui.draft[t.dataset.d]=t.value;
   else if (t.dataset.s) ses(s=>{ s.ex[t.dataset.k].s[t.dataset.i][t.dataset.s]=t.dataset.s==='r'?(num(t.value)==null?null:Math.round(num(t.value))):num(t.value); });
@@ -613,17 +644,19 @@ document.addEventListener('input',e=>{ const t=e.target;
 // al salir de un campo se vuelve a dibujar, pero nunca a media pulsación: si no, el toque que sacó el foco se pierde
 let dedo=0; for (const [n,v] of [['pointerdown',1],['pointerup',0],['pointercancel',0]]) document.addEventListener(n,()=>{ dedo=v; },true);
 const pinta = () => dedo?setTimeout(pinta,60):render();
-document.addEventListener('change',e=>{ const t=e.target; if (t.id==='z-foto') return void leeFoto(t.files[0]); if (t.dataset.c==='rango') { ui.rango=+t.value; render(); } if (t.dataset.s==='w') setTimeout(pinta,60); });
+document.addEventListener('change',e=>{ const t=e.target; if (t.id==='z-foto') return void leeFoto(t.files[0]); if (t.id==='v-rf') return void (t.files[0]&&t.files[0].text().catch(()=>'').then(x=>{ const r=restaura(x); if (r) { t.value=''; $('#dlg-e').textContent=r; $('#dlg-e').scrollIntoView({block:'nearest'}); return; } cierra(); render(); scrollTo(0,0); })); if (t.dataset.c==='rango') { ui.rango=+t.value; render(); } if (t.dataset.s==='w') setTimeout(pinta,60); });
 document.addEventListener('focusin',e=>{ if (e.target.dataset&&(e.target.dataset.s||e.target.dataset.z)) e.target.select(); });
 document.addEventListener('submit',e=>{ e.preventDefault(); if (e.target.id==='f-chat') return pregunta($('#chat-t').value); const r=F[e.target.dataset.f](e.target); if (r) { $('#dlg-e').textContent=r; $('#dlg-e').scrollIntoView({block:'nearest'}); return; } if (e.target.dataset.f==='rutina') return; cierra(); render(); });
 addEventListener('hashchange',()=>{ const v=location.hash.slice(1); if (nombresV.includes(v)&&v!==ui.v) ve(v); });
 let anc=innerWidth; addEventListener('resize',()=>{ if (innerWidth!==anc) { anc=innerWidth; dibuja(); } });
-let ultimo=hoy(); addEventListener('visibilitychange',()=>{ if (document.visibilityState==='visible'&&hoy()!==ultimo) { ultimo=hoy(); ui.d=null; if (!ui.dlg) render(); } });
+let ultimo=hoy(); addEventListener('visibilitychange',()=>{ if (document.visibilityState==='visible') { if (Store.fallo()&&Store.reintenta()&&!ui.dlg) render(); regresa(); } if (document.visibilityState==='visible'&&hoy()!==ultimo) { ultimo=hoy(); ui.d=null; if (!ui.dlg) render(); } });
 
 // ---------- Arranque
 function escribiendo() { const a=document.activeElement; return ui.dlg||a&&/^(INPUT|TEXTAREA)$/.test(a.tagName); }
 Store.alCambiar(()=>{ const q=Store.get('perfil','p')||null; const llego=!P&&q; P=q; if (llego) { ui.draft=null; nota=''; } if (llego||!escribiendo()) render(); });
+let falT=0; Store.alFallar(()=>{ clearTimeout(falT); falT=setTimeout(()=>{ aviso('No se pudo guardar en el teléfono.'); if (!escribiendo()) render(); },0); });
 async function inicia(prev) {
+  if (Store.roto()) nota='No pude leer los datos guardados en este teléfono. Si tienes un respaldo, toca «Ya tengo un respaldo».';
   if (prev&&prev.ui) ui={...ui,...prev.ui,dlg:null}; const v=location.hash.slice(1); if (nombresV.includes(v)) ui.v=v;
   P=Store.get('perfil','p')||null; const puede=!!(window.claude&&window.claude.use);
   if (!P&&puede&&!ui.draft) { cargando=true; render(); const r=await Promise.race([Store.conecta(),new Promise(z=>setTimeout(()=>z('lento'),9000))]); cargando=false; P=Store.get('perfil','p')||null; if (!P&&r!=='ok'&&r!=='sin') nota='No pude revisar si ya tenías datos guardados. Si ya habías armado tu plan, recarga la página cuando tengas conexión.'; render(); }

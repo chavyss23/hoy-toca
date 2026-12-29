@@ -2,10 +2,13 @@
 // Cada documento es {f:{campo:valor}, m:{campo:hora}}; al combinar dos copias gana el campo más reciente.
 const Store = (() => {
   const KEY='hoytoca.v1';
-  let docs={}, col=null, listo=false, estado='local', onChange=()=>{}, cache=null;
+  let docs={}, col=null, listo=false, estado='local', onChange=()=>{}, cache=null, fallo=false, roto=false, onFalla=()=>{};
   const cola=new Set(), volando=new Set();
-  try { docs=JSON.parse(localStorage.getItem(KEY))||{}; } catch(e) {}
-  const local=()=>{ try { localStorage.setItem(KEY,JSON.stringify(docs)); } catch(e) {} };
+  let crudo=null; try { crudo=localStorage.getItem(KEY); docs=JSON.parse(crudo)||{}; } catch(e) { roto=!!crudo; }
+  if (roto) try { localStorage.setItem(KEY+'.roto',crudo); } catch(e) {} // si no se pudo leer, se aparta antes de escribir encima
+  try { if (navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); } catch(e) {}
+  // si el teléfono no deja guardar, los datos siguen en memoria y se avisa: nunca se pierde nada en silencio
+  const local=()=>{ try { localStorage.setItem(KEY,JSON.stringify(docs)); fallo=false; } catch(e) { fallo=true; onFalla(); } return !fallo; };
   const doc=id=>docs[id]||(docs[id]={f:{},m:{}});
   function set(id,campo,valor) { const d=doc(id); d.f[campo]=valor===undefined?null:valor; d.m[campo]=Math.max(Date.now(),(d.m[campo]||0)+1); cache=null; local(); cola.add(id); luego(); }
   let t=0; const luego=(ms=700)=>{ clearTimeout(t); t=setTimeout(subir,ms); };
@@ -53,9 +56,16 @@ const Store = (() => {
     get:(id,k)=>docs[id]&&docs[id].f[k], set, conecta,
     dia:d=>(docs['d-'+d]&&docs['d-'+d].f)||{}, setDia:(d,k,v)=>set('d-'+d,k,v),
     dias(){ if (!cache) { cache={}; for (const id in docs) if (id.startsWith('d-')) cache[id.slice(2)]=docs[id].f; } return cache; },
-    estado:()=>estado, enNube:()=>!!col,
+    estado:()=>estado, enNube:()=>!!col, fallo:()=>fallo, roto:()=>roto, reintenta:()=>local(), alFallar(f){ onFalla=f; },
     exporta:()=>JSON.stringify({app:'hoytoca',v:1,docs}),
-    importa(txt){ const o=JSON.parse(txt); if (!o||o.app!=='hoytoca'||typeof o.docs!=='object') throw new Error('formato'); let n=0; for (const id in o.docs) if (/^(perfil|d-\d{4}-\d\d-\d\d)$/.test(id)) { combina(id,o.docs[id]); cola.add(id); n++; } cache=null; local(); luego(); return n; },
+    importa(txt){ // devuelve cuántos días con registros trae
+      const o=JSON.parse(txt); if (!o||o.app!=='hoytoca'||!o.docs||typeof o.docs!=='object') throw new Error('formato');
+      const c=docs.perfil&&docs.perfil.f.borrado||0, t=Date.now(); let n=0, dias=0;
+      for (const id in o.docs) if (/^(perfil|d-\d{4}-\d\d-\d\d)$/.test(id)) {
+        const r=JSON.parse(JSON.stringify(o.docs[id])); if (!r||!r.f||!r.m) continue;
+        if (c) for (const k in r.m) if (k!=='borrado'&&r.m[k]<=c&&(doc(id).m[k]||0)<=c) r.m[k]=t; // restaurar a propósito gana sobre un «Borrar todo» anterior
+        combina(id,r); cola.add(id); n++; if (id!=='perfil'&&Object.values(r.f).some(x=>x!=null)) dias++; }
+      if (!n) throw new Error('vacío'); cache=null; local(); luego(); return dias; },
     borra(){ const t=Date.now(); for (const id in docs) for (const k in docs[id].f) { docs[id].f[k]=null; docs[id].m[k]=t; } doc('perfil').f.borrado=t; docs.perfil.m.borrado=t; cache=null; local(); Object.keys(docs).forEach(id=>cola.add(id)); luego(50); },
     alCambiar(f){ onChange=f; }
   };

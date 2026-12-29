@@ -145,3 +145,5 @@ dialog::backdrop{background:#0a0a0c80}dialog form,dialog .in{padding:22px 18px c
 .agua .bs{position:relative;display:flex;gap:4px;margin:0 -4px -4px}.agua .bs .b{flex:1;min-height:44px;padding-inline:4px;font-size:15px;background:var(--card);white-space:nowrap}.agua .ic[disabled]{opacity:.35}
 .agua+.tile.alto{min-height:142px}
 @media (prefers-reduced-motion:reduce){.agua .nivel{transition:none}}
+
+.falla{border:2px solid var(--bad);margin-top:12px}.falla p{margin-top:6px}.falla .fila{margin-top:14px}
