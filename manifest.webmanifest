@@ -1,0 +1,30 @@
+{
+ "name": "Hoy toca",
+ "short_name": "Hoy toca",
+ "lang": "es",
+ "id": "./",
+ "start_url": "./#hoy",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#edeef0",
+ "theme_color": "#edeef0",
+ "icons": [
+  {
+   "src": "icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-mascara.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
