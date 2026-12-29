@@ -150,7 +150,7 @@ function session(p, sid, date) {
   }
   return {id:sid,n:S.n,l:out,desc:et.desc,et,min:Math.round((sum(out,durSlot)+480)/300)*5};
 }
-const medida = e => e.w==='seg'?'s':e.m?'m':'reps';
+const medida = e => e.um?e.um:e.w==='seg'?'s':e.m?'m':'reps';
 
 // ---- Cardio
 const fcMax = p => Math.round(208-.7*p.age);
@@ -191,14 +191,14 @@ function history(days, exId, before) {
   for (const d of Object.keys(days).sort().reverse()) {
     if (before && d>=before) continue;
     const s = days[d].ses; if (!s||!s.ex) continue;
-    for (const k in s.ex) { const x=s.ex[k]; if (x.x!==exId) continue;
-      const ok=(x.s||[]).filter(z=>z.ok&&z.r>0); if (ok.length) out.push({d,s:ok,u:s.u||'kg',desc:!!s.desc,lo:x.lo,hi:x.hi}); }
+    for (const k in s.ex) { const x=s.ex[k]; if (x.x!==exId||x.um&&exById[exId]) continue;
+      const ok=(x.s||[]).filter(z=>z.ok&&z.r>0); if (ok.length) out.push({d,s:ok,u:s.u||'kg',desc:!!s.desc,z:!!x.z,lo:x.lo,hi:x.hi}); }
   }
   return out;
 }
 const e1 = (w,r) => w*(1+Math.min(r,15)/30);
 function suggest(days, slot, date, u, desc) {
-  const h = history(days,slot.e.id,date).filter(x=>!x.desc), e = slot.e;
+  const h0 = history(days,slot.e.id,date).filter(x=>!x.desc), propias = h0.filter(x=>!x.z), h = propias.length?propias:h0, e = slot.e; // lo que haces con tu entrenador no mueve la progresión de la etapa
   if (!h.length) return {w:null,why:e.w==='seg'?'Primera vez: aguanta con buena técnica y anota los segundos.':e.w==='pc'&&!e.inc?(e.x?'Pocas reps y todas al máximo.':'Primera vez: busca el rango con técnica limpia.'):e.x?'Primera vez: elige un peso que puedas mover rápido en todas las reps.':'Primera vez: elige un peso que te deje '+slot.rir+' repeticiones en reserva.'};
   const last = h[0], w = conv(Math.max(...last.s.map(x=>x.w||0)),last.u,u), inc = incIn(e,u);
   if (e.w==='seg') return {w:null,last,why:'Suma 5 segundos a la última vez.'};
@@ -229,7 +229,7 @@ function warmup(w,u,bar) {
 }
 function nextSession(p, days, date) {
   const list = SPLIT[p.days.length];
-  const done = Object.keys(days).filter(d=>d<date && days[d].ses && days[d].ses.done).sort().pop();
+  const done = Object.keys(days).filter(d=>d<date && days[d].ses && days[d].ses.done && days[d].ses.id!=='Z').sort().pop();
   if (!done) return list[0];
   const i = list.indexOf(days[done].ses.id);
   return list[(i+1)%list.length];
@@ -280,7 +280,7 @@ function adherence(p, days, date) {
 function strengthTrend(days, date) {
   const m={};
   for (const d of Object.keys(days).sort()) { const s=days[d].ses; if(!s||!s.ex||s.desc||d>date) continue;
-    for (const k in s.ex){const x=s.ex[k],e=exById[x.x]; if(!e||e.x||e.m||['seg','pc'].includes(e.w))continue; const b=Math.max(0,...(x.s||[]).filter(z=>z.ok&&z.w>0&&z.r>0).map(z=>e1(conv(z.w,s.u||'kg','kg'),z.r))); if(b)(m[x.x]=m[x.x]||[]).push({d,v:b});}}
+    for (const k in s.ex){const x=s.ex[k],e=exById[x.x]; if(!e||e.x||e.m||['seg','pc'].includes(e.w))continue; const b=Math.max(0,...(x.s||[]).filter(z=>z.ok&&z.w>0&&z.r>0).map(z=>e1(conv(z.w,s.u||'kg','kg'),z.r))); const l=m[x.x]; if(b&&!(x.z&&l&&b<l[l.length-1].v))(m[x.x]=l||[]).push({d,v:b});}}
   return m;
 }
 function review(p, days, date) {

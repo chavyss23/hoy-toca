@@ -224,6 +224,7 @@ const SES = {
   U:{n:'Cuerpo completo 1',l:[['jump','X',['cajs','long','cajs'],5],['sq','M',['fron','sent','sent'],1],['hpush','S',['incm','banca','banca'],2],['hpull','S',['rem1','remb','rem1'],3],['crot','K',['tgu','lrot','lrot'],4],['carry','C',['farm','suit','farm'],6]]},
   V:{n:'Cuerpo completo 2',l:[['oly','X',['hpc','pcl','pcl'],1],['hinge','M',['rdl','pm','trap'],2],['vpush','S',['kbp','mil','pp'],4],['vpull','S',['dom','chin','dom'],3],['cflex','K',['colg','t2b','t2b'],5],['kb','B',['sw2','sw1','ksn'],6]]}
 };
+SES.Z = {n:'Rutina del entrenador',l:[]}; // la escribe tu entrenador; ver entrenador.js
 const SPLIT = {2:['U','V'],3:['A','B','C'],4:['A','B','C','D'],5:['A','B','C','D','E'],6:['A','B','C','D','E','F']};
 const CALENT = {
   x:['3 minutos de remo, bici o cuerda, subiendo el ritmo','10 hip circles y 10 T-spine rotations por lado','10 kettlebell swings ligeros o hip hinges con palo','15 band pull-aparts y 10 band external rotations por lado','2 series de 3 saltos suaves'],
