@@ -19,9 +19,10 @@
 <claude-header><b>Hoy toca</b><button class="ic" id="b-aj" data-a="ajustes" aria-label="Ajustes" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></button></claude-header>
 <main id="main"><div class="hero"><div class="w"><h1>Cargando tu plan</h1><p>Buscando tus datos guardados.</p></div></div></main>
 <nav aria-label="Secciones"><div id="tabs"></div></nav>
-<div id="reloj" role="timer" hidden><span id="reloj-n">Descanso</span><b class="num" id="reloj-t">0:00</b><button class="b" data-a="mas30">+30 s</button><button class="b" data-a="saltar">Saltar</button></div>
+<div id="reloj" role="timer" hidden><span id="reloj-n">Descanso</span><b class="num" id="reloj-t">0:00</b><button class="b" id="re-30" data-a="mas30">+30 s</button><button class="b" id="re-s" data-a="saltar">Saltar</button></div>
 <div id="aviso" role="status" hidden></div>
 <dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<dialog id="alto" role="alertdialog" aria-labelledby="al-t" aria-describedby="al-d"></dialog>
 <script src="datos.js"></script>
 <script src="motor.js"></script>
 <script src="entrenador.js"></script>

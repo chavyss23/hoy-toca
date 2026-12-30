@@ -147,3 +147,14 @@ dialog::backdrop{background:#0a0a0c80}dialog form,dialog .in{padding:22px 18px c
 @media (prefers-reduced-motion:reduce){.agua .nivel{transition:none}}
 
 .falla{border:2px solid var(--bad);margin-top:12px}.falla p{margin-top:6px}.falla .fila{margin-top:14px}
+
+/* alerta al terminar el descanso */
+#alto{width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;background:var(--or);color:var(--ink);overflow:auto}#alto[open]{animation:none}#alto::backdrop{background:#ec5c1b;animation:none}
+#alto>div{min-height:100%;display:flex;flex-direction:column;max-width:560px;margin-inline:auto;padding:calc(28px + env(safe-area-inset-top)) 22px calc(22px + var(--sab));cursor:pointer}
+#alto p{font-size:20px;font-weight:500}#alto h2{font-size:clamp(64px,23vw,132px);font-weight:400;letter-spacing:-.05em;line-height:.92;margin-top:auto;text-wrap:balance}#alto h2.lar{font-size:clamp(44px,13vw,84px);line-height:1;overflow-wrap:anywhere}#al-d{margin:18px 0 auto}#al-d b{display:block;font-size:26px;font-weight:500;line-height:1.15}#al-d span{display:block;font-size:26px;margin-top:4px}
+#alto .pie{display:grid;gap:8px;margin-top:28px;background:none;position:static}#alto .b{min-height:60px;font-size:19px}#alto .b.g{border-color:var(--ink)}
+#alto[open] h2{animation:late 1.1s ease-in-out 5}@keyframes late{50%{transform:scale(1.05)}}#alto h2{transform-origin:left center}
+#reloj.fin{background:var(--or);color:var(--ink)}#reloj.fin::after{display:none}#reloj.fin .b{background:var(--ink);border-color:var(--ink);color:#fff}
+.op[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#reloj .b{white-space:nowrap}@media(max-width:360px){#reloj.fin #re-30{display:none}}
+body:has(#reloj:not([hidden])){padding-bottom:calc(var(--nav) + var(--sab) + 112px)}
